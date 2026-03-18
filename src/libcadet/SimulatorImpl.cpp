@@ -2066,8 +2066,10 @@ namespace cadet
 
 			_lastIntTime = tReached;
 			curT = tReached;
+			
+			writeSolution(curT);
 
-			// Reached tEnd, we're done
+			// Reached tEnd
 			if (curT >= tEnd - minTimeStep)
 				break;
 
