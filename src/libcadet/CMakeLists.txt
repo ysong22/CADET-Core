@@ -170,6 +170,8 @@ set(LIBCADET_SOURCES
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/paramdep/DummyParameterDependence.cpp
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/paramdep/IdentityParameterDependence.cpp
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/paramdep/PowerLawParameterDependence.cpp
+	${CMAKE_SOURCE_DIR}/src/libcadet/model/paramdep/RadialPowerLawParameterDependence.cpp
+	${CMAKE_SOURCE_DIR}/src/libcadet/model/paramdep/RadialReciprocalPowerLawParameterDependence.cpp
 )
 
 # LIBCADET_NONLINALG_SOURCES holds all source files for LIBCADET_NONLINALG target
@@ -224,6 +226,9 @@ list (APPEND LIBCADET_SOURCES
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/parts/ParticleDiffusionOperatorBase.cpp
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/parts/ParticleDiffusionOperatorDG.cpp
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/LumpedRateModelWithoutPoresDG.cpp
+	${CMAKE_SOURCE_DIR}/src/libcadet/model/RadialLumpedRateModelWithoutPoresDG.cpp
+	${CMAKE_SOURCE_DIR}/src/libcadet/model/RadialLumpedRateModelWithPoresDG.cpp
+	${CMAKE_SOURCE_DIR}/src/libcadet/model/RadialGeneralRateModelDG.cpp
 	${CMAKE_SOURCE_DIR}/src/libcadet/model/ColumnModel1D.cpp
 )
 if (ENABLE_2D_MODELS)
