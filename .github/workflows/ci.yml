@@ -195,7 +195,8 @@ jobs:
             liblapack-dev \
             libblas-dev \
             libtbb-dev \
-            libsuperlu-dev;
+            libsuperlu-dev \
+            gcovr
 
       - name: Build Eigen
         run: |
@@ -209,6 +210,7 @@ jobs:
             -DEIGEN_BUILD_LAPACK=OFF \
             -DBUILD_TESTING=OFF
           cmake --install build
+
       - name: Build and Install
         id: build
         run: |
@@ -221,8 +223,10 @@ jobs:
             -DEIGEN3_DIR="${INSTALL_PREFIX}/eigen" \
             "${SRC_DIR}" \
             -DENABLE_TESTS=ON \
-            -DNUM_MAX_AD_DIRS=160
+            -DNUM_MAX_AD_DIRS=160 \
+            -DCODE_COVERAGE=ON
           make install -j$(nproc)
+
       - name: Check executable
         if: always() && steps.build.conclusion == 'success'
         run: |
@@ -231,10 +235,12 @@ jobs:
           ${INSTALL_PREFIX}/bin/cadet-cli --version
           ${INSTALL_PREFIX}/bin/createLWE
           ${INSTALL_PREFIX}/bin/cadet-cli LWE.h5
+
       - name: Run CI test set I - bindings
         if: always() && steps.build.conclusion == 'success'
         run: |
           ${BUILD_DIR}/test/testRunner [CI_binding]
+
       - name: Run CI test set II - sensitivities
         if: always() && steps.build.conclusion == 'success'
         run: |
@@ -243,7 +249,6 @@ jobs:
           for i in {1..24}; do
             if ! ${BUILD_DIR}/test/testRunner "[CI_sens${i}]"; then
               echo -e "::error::Test [CI_sens${i}] failed\n"
-
               failed=1
               failed_tests+=("[CI_sens${i}]")
             fi
@@ -252,6 +257,7 @@ jobs:
             echo "Failed tests: ${failed_tests[*]}"
           fi
           exit $failed
+
       - name: Run CI test set III - crystallization
         if: always() && steps.build.conclusion == 'success'
         run: |
@@ -260,7 +266,6 @@ jobs:
           for i in {1..20}; do
             if ! ${BUILD_DIR}/test/testRunner "[CI_cry${i}]"; then
               echo -e "::error::Test [CI_cry${i}] failed\n"
-
               failed=1
               failed_tests+=("[CI_cry${i}]")
             fi
@@ -268,12 +273,34 @@ jobs:
           if [ $failed -ne 0 ]; then
             echo "Failed tests: ${failed_tests[*]}"
           fi
-
           exit $failed
+
       - name: Run CI test set IV
         if: always() && steps.build.conclusion == 'success'
         run: |
           ${BUILD_DIR}/test/testRunner [CI]
+
+      # Coverage generation
+      - name: Generate Coverage Report
+        if: always() && steps.build.conclusion == 'success'
+        run: |
+          gcovr \
+            --root "${{ github.workspace }}" \
+            --filter "${{ github.workspace }}/(src|include|build/src)" \
+            --exclude-directories '.*ThirdParty.*' \
+            --cobertura -o coverage.xml \
+            --gcov-executable gcov-14 \
+            --print-summary
+
+      # Upload to Codecov
+      - name: Upload Coverage to Codecov
+        if: always() && steps.build.conclusion == 'success'
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          fail_ci_if_error: true
+          verbose: true
 
   MacOS:
     if: github.event.pull_request == null || github.event.pull_request.draft == false
