@@ -1,11 +1,27 @@
+codecov:
+  require_ci_to_pass: true
+
+ignore:
+  - ".*/ThirdParty/.*"
+  - ".*/test/.*"
+
 coverage:
+  range: 0..100
+  round: nearest
+  precision: 2
   status:
     project:
       default:
-        target: 55%
+        target: auto   # compare against base branch (no regression allowed)
+    patch:
+      default:
+        target: auto   # new/changed code must not reduce coverage
 ignore:
     - "src/ThirdParty/*"
     - "ThirdParty"
     - "test"
 fixes:
     - "build/src/::src/"
+
+github_checks:
+  annotations: false
